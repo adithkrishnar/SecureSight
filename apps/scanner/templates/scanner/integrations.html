@@ -1,0 +1,349 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Header with gradient and status -->
+<div class="scan-header" style="margin-bottom: 2.5rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div style="display: flex; align-items: center; gap: 1.2rem;">
+            <div style="background: linear-gradient(135deg, #5898ff 0%, #3a6ec0 100%); width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 16px rgba(88,152,255,0.3);">
+                <i class="fas fa-puzzle-piece" style="font-size: 2rem; color: white;"></i>
+            </div>
+            <div>
+                <h2 style="margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -0.02em;">Integrations</h2>
+                <div class="subhead" style="margin-top: 0.3rem; border-left: none; padding-left: 0;">
+                    <i class="fas fa-cloud" style="color: #5898ff;"></i> Connect your tools · Automate security scanning · CI/CD ready
+                </div>
+            </div>
+        </div>
+        
+        <!-- Status indicator -->
+        <div style="background: #1a2535; border-radius: 40px; padding: 0.6rem 1.2rem; border: 1px solid #314867; display: flex; align-items: center; gap: 10px;">
+            <span style="display: flex; align-items: center; gap: 6px;">
+                <span style="width: 10px; height: 10px; background: #f7b731; border-radius: 50%; box-shadow: 0 0 12px #f7b731;"></span>
+                <span style="color: #b7d0f0;">preview mode</span>
+            </span>
+            <span style="color: #4e8fd9;">beta access</span>
+        </div>
+    </div>
+</div>
+
+<!-- Stats overview -->
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-bottom: 2.5rem;">
+    <div style="background: #0f1822; border-radius: 20px; padding: 1.2rem; border: 1px solid #253241;">
+        <div style="color: #6f8aac; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.3rem;">active connections</div>
+        <div style="display: flex; align-items: baseline; gap: 8px;">
+            <span style="font-size: 2rem; font-weight: 700; color: white;">0</span>
+            <span style="color: #7ee081; font-size: 0.8rem;"><i class="fas fa-plus-circle"></i> available</span>
+        </div>
+    </div>
+    <div style="background: #0f1822; border-radius: 20px; padding: 1.2rem; border: 1px solid #253241;">
+        <div style="color: #6f8aac; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.3rem;">automated scans</div>
+        <div style="display: flex; align-items: baseline; gap: 8px;">
+            <span style="font-size: 2rem; font-weight: 700; color: white;">124</span>
+            <span style="color: #5898ff; font-size: 0.8rem;">this month</span>
+        </div>
+    </div>
+    <div style="background: #0f1822; border-radius: 20px; padding: 1.2rem; border: 1px solid #253241;">
+        <div style="color: #6f8aac; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.3rem;">repos protected</div>
+        <div style="display: flex; align-items: baseline; gap: 8px;">
+            <span style="font-size: 2rem; font-weight: 700; color: white;">12</span>
+            <span style="color: #7ee081; font-size: 0.8rem;"><i class="fas fa-arrow-up"></i> +3</span>
+        </div>
+    </div>
+</div>
+
+<!-- Main integrations grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+    
+    <!-- GitHub Card -->
+    <div style="background: linear-gradient(145deg, #0f1a24 0%, #0b131e 100%); border-radius: 24px; border: 1px solid #263445; overflow: hidden; box-shadow: 0 20px 40px -15px rgba(0,0,0,0.8); transition: transform 0.2s ease, border-color 0.2s ease;" 
+         onmouseover="this.style.transform='translateY(-4px)'; this.style.borderColor='#5898ff';" 
+         onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='#263445';">
+        
+        <!-- Card header with icon -->
+        <div style="padding: 2rem 2rem 1rem; display: flex; align-items: center; gap: 1rem;">
+            <div style="background: #1e2d40; width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center;">
+                <i class="fab fa-github" style="font-size: 2.5rem; color: #fff;"></i>
+            </div>
+            <div>
+                <h3 style="margin: 0; font-size: 1.5rem; font-weight: 600; color: white;">GitHub</h3>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.3rem;">
+                    <span style="background: #1f2d3d; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.7rem; color: #8da4c5;">popular</span>
+                    <span style="background: #1f2d3d; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.7rem; color: #8da4c5;">actions</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card content -->
+        <div style="padding: 0 2rem 2rem;">
+            <p style="color: #b0c8e5; line-height: 1.6; margin-bottom: 1.5rem;">
+                Connect your GitHub repositories for automatic security scanning on every push and pull request. Get real-time vulnerability alerts directly in your PR checks.
+            </p>
+            
+            <!-- Features list -->
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-check-circle" style="color: #7ee081; font-size: 0.9rem;"></i>
+                    <span style="color: #b0c8e5; font-size: 0.9rem;">PR checks</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-check-circle" style="color: #7ee081; font-size: 0.9rem;"></i>
+                    <span style="color: #b0c8e5; font-size: 0.9rem;">auto-scan</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-check-circle" style="color: #7ee081; font-size: 0.9rem;"></i>
+                    <span style="color: #b0c8e5; font-size: 0.9rem;">security alerts</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-check-circle" style="color: #7ee081; font-size: 0.9rem;"></i>
+                    <span style="color: #b0c8e5; font-size: 0.9rem;">fix PRs</span>
+                </div>
+            </div>
+            
+            <!-- Action button with coming soon badge -->
+            <div style="display: flex; align-items: center; justify-content: space-between; background: #0b141f; border-radius: 60px; padding: 0.5rem; border: 1px solid #314867;">
+                <div style="display: flex; align-items: center; gap: 8px; padding-left: 1rem;">
+                    <i class="fas fa-clock" style="color: #f7b731;"></i>
+                    <span style="color: #b0c8e5;">early access</span>
+                </div>
+                <button disabled style="background: #1f2d3d; color: #6b7f9a; border: 1px solid #3e5570; padding: 0.6rem 1.5rem; border-radius: 40px; font-weight: 600; cursor: not-allowed;">
+                    <i class="fas fa-hourglass-half"></i> coming soon
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- GitLab Card -->
+    <div style="background: linear-gradient(145deg, #0f1a24 0%, #0b131e 100%); border-radius: 24px; border: 1px solid #263445; overflow: hidden; box-shadow: 0 20px 40px -15px rgba(0,0,0,0.8); transition: transform 0.2s ease, border-color 0.2s ease;" 
+         onmouseover="this.style.transform='translateY(-4px)'; this.style.borderColor='#fc6d26';" 
+         onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='#263445';">
+        
+        <!-- Card header with icon -->
+        <div style="padding: 2rem 2rem 1rem; display: flex; align-items: center; gap: 1rem;">
+            <div style="background: #1e2d40; width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center;">
+                <i class="fab fa-gitlab" style="font-size: 2.5rem; color: #fc6d26;"></i>
+            </div>
+            <div>
+                <h3 style="margin: 0; font-size: 1.5rem; font-weight: 600; color: white;">GitLab</h3>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.3rem;">
+                    <span style="background: #1f2d3d; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.7rem; color: #8da4c5;">ci/cd</span>
+                    <span style="background: #1f2d3d; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.7rem; color: #8da4c5;">pipelines</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card content -->
+        <div style="padding: 0 2rem 2rem;">
+            <p style="color: #b0c8e5; line-height: 1.6; margin-bottom: 1.5rem;">
+                Integrate directly into your GitLab CI/CD pipelines. Scan merge requests automatically and fail pipelines when critical vulnerabilities are detected.
+            </p>
+            
+            <!-- Features list -->
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-check-circle" style="color: #7ee081; font-size: 0.9rem;"></i>
+                    <span style="color: #b0c8e5; font-size: 0.9rem;">pipeline integration</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-check-circle" style="color: #7ee081; font-size: 0.9rem;"></i>
+                    <span style="color: #b0c8e5; font-size: 0.9rem;">MR comments</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-check-circle" style="color: #7ee081; font-size: 0.9rem;"></i>
+                    <span style="color: #b0c8e5; font-size: 0.9rem;">security gates</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-check-circle" style="color: #7ee081; font-size: 0.9rem;"></i>
+                    <span style="color: #b0c8e5; font-size: 0.9rem;">reports</span>
+                </div>
+            </div>
+            
+            <!-- Action button with coming soon badge -->
+            <div style="display: flex; align-items: center; justify-content: space-between; background: #0b141f; border-radius: 60px; padding: 0.5rem; border: 1px solid #314867;">
+                <div style="display: flex; align-items: center; gap: 8px; padding-left: 1rem;">
+                    <i class="fas fa-clock" style="color: #f7b731;"></i>
+                    <span style="color: #b0c8e5;">early access</span>
+                </div>
+                <button disabled style="background: #1f2d3d; color: #6b7f9a; border: 1px solid #3e5570; padding: 0.6rem 1.5rem; border-radius: 40px; font-weight: 600; cursor: not-allowed;">
+                    <i class="fas fa-hourglass-half"></i> coming soon
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bitbucket Card (additional) -->
+    <div style="background: linear-gradient(145deg, #0f1a24 0%, #0b131e 100%); border-radius: 24px; border: 1px solid #263445; overflow: hidden; box-shadow: 0 20px 40px -15px rgba(0,0,0,0.8); transition: transform 0.2s ease, border-color 0.2s ease;" 
+         onmouseover="this.style.transform='translateY(-4px)'; this.style.borderColor='#2684ff';" 
+         onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='#263445';">
+        
+        <!-- Card header with icon -->
+        <div style="padding: 2rem 2rem 1rem; display: flex; align-items: center; gap: 1rem;">
+            <div style="background: #1e2d40; width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center;">
+                <i class="fab fa-bitbucket" style="font-size: 2.5rem; color: #2684ff;"></i>
+            </div>
+            <div>
+                <h3 style="margin: 0; font-size: 1.5rem; font-weight: 600; color: white;">Bitbucket</h3>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.3rem;">
+                    <span style="background: #1f2d3d; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.7rem; color: #8da4c5;">pipelines</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card content -->
+        <div style="padding: 0 2rem 2rem;">
+            <p style="color: #b0c8e5; line-height: 1.6; margin-bottom: 1.5rem;">
+                Integrate with Bitbucket Pipelines and get security feedback directly in your pull requests.
+            </p>
+            
+            <!-- Features list -->
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-check-circle" style="color: #7ee081; font-size: 0.9rem;"></i>
+                    <span style="color: #b0c8e5; font-size: 0.9rem;">PR comments</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-check-circle" style="color: #7ee081; font-size: 0.9rem;"></i>
+                    <span style="color: #b0c8e5; font-size: 0.9rem;">pipeline integration</span>
+                </div>
+            </div>
+            
+            <!-- Action button with coming soon badge -->
+            <div style="display: flex; align-items: center; justify-content: space-between; background: #0b141f; border-radius: 60px; padding: 0.5rem; border: 1px solid #314867;">
+                <div style="display: flex; align-items: center; gap: 8px; padding-left: 1rem;">
+                    <i class="fas fa-clock" style="color: #f7b731;"></i>
+                    <span style="color: #b0c8e5;">planned</span>
+                </div>
+                <button disabled style="background: #1f2d3d; color: #6b7f9a; border: 1px solid #3e5570; padding: 0.6rem 1.5rem; border-radius: 40px; font-weight: 600; cursor: not-allowed;">
+                    <i class="fas fa-hourglass-half"></i> Q2 2024
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CI/CD Pipeline Integration Section -->
+<div style="background: #0f1a24; border-radius: 24px; border: 1px solid #263445; padding: 2rem; margin-bottom: 2rem;">
+    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+        <div style="background: #1e2d40; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-code-branch" style="color: #5898ff;"></i>
+        </div>
+        <h3 style="margin: 0; font-size: 1.3rem;">CI/CD Pipeline Integration</h3>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+        <div style="background: #0b141f; border-radius: 16px; padding: 1.5rem; border: 1px solid #1f2e3f;">
+            <i class="fab fa-github-actions" style="font-size: 2rem; color: #fff; margin-bottom: 1rem;"></i>
+            <h4 style="margin: 0 0 0.5rem; color: white;">GitHub Actions</h4>
+            <p style="color: #8da4c5; font-size: 0.9rem; margin-bottom: 1rem;">Pre-built actions for easy integration</p>
+            <span style="background: #1f2d3d; color: #b0c8e5; padding: 0.2rem 1rem; border-radius: 20px; font-size: 0.8rem;">beta</span>
+        </div>
+        
+        <div style="background: #0b141f; border-radius: 16px; padding: 1.5rem; border: 1px solid #1f2e3f;">
+            <i class="fas fa-dharmachakra" style="font-size: 2rem; color: #fc6d26; margin-bottom: 1rem;"></i>
+            <h4 style="margin: 0 0 0.5rem; color: white;">GitLab CI</h4>
+            <p style="color: #8da4c5; font-size: 0.9rem; margin-bottom: 1rem;">Custom CI templates</p>
+            <span style="background: #1f2d3d; color: #b0c8e5; padding: 0.2rem 1rem; border-radius: 20px; font-size: 0.8rem;">beta</span>
+        </div>
+        
+        <div style="background: #0b141f; border-radius: 16px; padding: 1.5rem; border: 1px solid #1f2e3f;">
+            <i class="fas fa-tachometer-alt" style="font-size: 2rem; color: #2684ff; margin-bottom: 1rem;"></i>
+            <h4 style="margin: 0 0 0.5rem; color: white;">Jenkins</h4>
+            <p style="color: #8da4c5; font-size: 0.9rem; margin-bottom: 1rem;">Plugin available</p>
+            <span style="background: #1f2d3d; color: #b0c8e5; padding: 0.2rem 1rem; border-radius: 20px; font-size: 0.8rem;">planned</span>
+        </div>
+    </div>
+</div>
+
+<!-- Roadmap / Coming Soon Section -->
+<div style="background: #0f1a24; border-radius: 24px; border: 1px solid #263445; padding: 2rem;">
+    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+        <div style="background: #1e2d40; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-road" style="color: #f7b731;"></i>
+        </div>
+        <h3 style="margin: 0; font-size: 1.3rem;">Integration Roadmap</h3>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <div style="display: flex; align-items: center; gap: 12px; background: #0b141f; padding: 1rem; border-radius: 12px; border: 1px solid #1f2e3f;">
+            <i class="fab fa-slack" style="color: #4A154B; font-size: 1.2rem;"></i>
+            <div>
+                <div style="font-weight: 500;">Slack</div>
+                <div style="color: #6f8aac; font-size: 0.8rem;">notifications</div>
+            </div>
+            <span style="margin-left: auto; background: #1f2d3d; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.7rem;">Q3 2024</span>
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 12px; background: #0b141f; padding: 1rem; border-radius: 12px; border: 1px solid #1f2e3f;">
+            <i class="fab fa-jira" style="color: #0052CC; font-size: 1.2rem;"></i>
+            <div>
+                <div style="font-weight: 500;">Jira</div>
+                <div style="color: #6f8aac; font-size: 0.8rem;">issue tracking</div>
+            </div>
+            <span style="margin-left: auto; background: #1f2d3d; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.7rem;">Q4 2024</span>
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 12px; background: #0b141f; padding: 1rem; border-radius: 12px; border: 1px solid #1f2e3f;">
+            <i class="fab fa-docker" style="color: #2496ED; font-size: 1.2rem;"></i>
+            <div>
+                <div style="font-weight: 500;">Docker</div>
+                <div style="color: #6f8aac; font-size: 0.8rem;">image scanning</div>
+            </div>
+            <span style="margin-left: auto; background: #1f2d3d; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.7rem;">Q2 2024</span>
+        </div>
+    </div>
+</div>
+
+<!-- Request integration -->
+<div style="margin-top: 2rem; text-align: center; padding: 2rem; background: #0b141f; border-radius: 60px; border: 1px solid #263445;">
+    <p style="color: #b0c8e5; margin-bottom: 1rem;">Don't see the integration you need?</p>
+    <a href="#" style="text-decoration: none;">
+        <button class="btn-secondary" style="padding: 0.8rem 2rem;">
+            <i class="fas fa-lightbulb"></i> request integration
+        </button>
+    </a>
+</div>
+
+<style>
+    .btn-secondary {
+        background: transparent;
+        border: 1px solid #3b4a5a;
+        padding: 0.7rem 1.5rem;
+        border-radius: 40px;
+        color: #cfdceb;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    
+    .btn-secondary:hover {
+        border-color: #5898ff;
+        background: #1d2a38;
+        color: white;
+        transform: translateY(-1px);
+    }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: #0f1822;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: #2d4057;
+        border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+        background: #3e5a7a;
+    }
+</style>
+
+{% endblock %}

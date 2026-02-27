@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Hero section with animated gradient background -->
+<div style="position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(145deg, #0f1825 0%, #1a2538 100%); padding: 4rem 3rem; margin-bottom: 3rem; border: 1px solid #2d3a4f; box-shadow: 0 20px 40px -15px rgba(0,20,40,0.8);">
+    <!-- Background pattern (subtle) -->
+    <div style="position: absolute; top: 0; right: 0; width: 100%; height: 100%; opacity: 0.05; background-image: url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><path fill=%22%235898ff%22 d=%22M20 20 L30 20 L25 30 Z%22 /></svg>'); background-size: 40px;"></div>
+    
+    <div style="position: relative; z-index: 2; max-width: 800px; margin: 0 auto; text-align: center;">
+        <!-- Security badge -->
+        <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(88, 152, 255, 0.15); border: 1px solid #2d4b78; border-radius: 40px; padding: 0.5rem 1.2rem; margin-bottom: 2rem;">
+            <i class="fas fa-shield-check" style="color: #5898ff;"></i>
+            <span style="font-size: 0.9rem; font-weight: 500; letter-spacing: 0.3px;">TRUSTED BY 500+ SECURITY TEAMS</span>
+        </div>
+        
+        <h1 style="font-size: 3.5rem; font-weight: 700; line-height: 1.2; margin-bottom: 1.5rem; background: linear-gradient(135deg, #ffffff 0%, #b0d0ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -0.02em;">
+            AI-Powered Security<br>for Modern Development
+        </h1>
+        
+        <p style="font-size: 1.2rem; color: #b7c9e0; max-width: 600px; margin: 0 auto 2.5rem; line-height: 1.6;">
+            Automatically detect SQL injection, hardcoded secrets, XSS, and unsafe patterns using advanced AI and rule-based analysis — before they reach production.
+        </p>
+        
+        <!-- CTA buttons -->
+        <div style="display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap;">
+            <a href="/scan/" style="text-decoration: none;">
+                <button class="btn-primary" style="padding: 1rem 2.5rem; font-size: 1.1rem;">
+                    <i class="fas fa-play"></i> start free scan
+                </button>
+            </a>
+            <a href="#features" style="text-decoration: none;">
+                <button class="btn-secondary" style="padding: 1rem 2.5rem; font-size: 1.1rem;">
+                    <i class="fas-regular fa-circle-play"></i> watch demo
+                </button>
+            </a>
+        </div>
+        
+        <!-- Trust indicators -->
+        <div style="display: flex; justify-content: center; gap: 2.5rem; margin-top: 3rem; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-bolt" style="color: #f7b731;"></i>
+                <span style="color: #b0c8e5;">real-time analysis</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-shield-halos" style="color: #7ee081;"></i>
+                <span style="color: #b0c8e5;">OWASP compliant</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-gauge-high" style="color: #5898ff;"></i>
+                <span style="color: #b0c8e5;">&lt; 2s scan time</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats bar -->
+<div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 2rem; background: #131a24; border-radius: 60px; padding: 1.5rem 2rem; margin-bottom: 3rem; border: 1px solid #2a3440;">
+    <div style="text-align: center;">
+        <div style="font-size: 2rem; font-weight: 700; color: #5898ff;">10M+</div>
+        <div style="color: #8a9bb5;">lines scanned</div>
+    </div>
+    <div style="text-align: center;">
+        <div style="font-size: 2rem; font-weight: 700; color: #7ee081;">50K+</div>
+        <div style="color: #8a9bb5;">vulnerabilities found</div>
+    </div>
+    <div style="text-align: center;">
+        <div style="font-size: 2rem; font-weight: 700; color: #f7b731;">98%</div>
+        <div style="color: #8a9bb5;">accuracy rate</div>
+    </div>
+    <div style="text-align: center;">
+        <div style="font-size: 2rem; font-weight: 700; color: #ff7b72;">20+</div>
+        <div style="color: #8a9bb5;">languages supported</div>
+    </div>
+</div>
+
+<!-- Features section with ID for anchor -->
+<div id="features" style="margin-bottom: 4rem;">
+    <div style="text-align: center; margin-bottom: 3rem;">
+        <h2 style="font-size: 2.2rem; font-weight: 600;">Comprehensive security analysis</h2>
+        <p style="color: #9aaec9; max-width: 600px; margin: 1rem auto 0;">Everything you need to ship secure code with confidence</p>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+        <!-- Feature card 1 - Enhanced -->
+        <div style="background: #131b24; border-radius: 24px; padding: 2rem; border: 1px solid #25303e; transition: transform 0.2s; hover:transform: translateY(-4px);">
+            <div style="background: #1e2a38; width: 50px; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                <i class="fas fa-database" style="font-size: 1.5rem; color: #ff7b72;"></i>
+            </div>
+            <h3 style="font-size: 1.4rem; margin-bottom: 0.8rem;">SQL Injection</h3>
+            <p style="color: #9aaec9; line-height: 1.6;">Detects unsafe query construction, ORM misuse, and parameter binding issues across all major databases.</p>
+            <div style="margin-top: 1.5rem; display: flex; gap: 8px; flex-wrap: wrap;">
+                <span class="severity-high" style="font-size: 0.7rem;">critical</span>
+                <span class="severity-medium" style="font-size: 0.7rem;">high risk</span>
+            </div>
+        </div>
+        
+        <!-- Feature card 2 -->
+        <div style="background: #131b24; border-radius: 24px; padding: 2rem; border: 1px solid #25303e;">
+            <div style="background: #1e2a38; width: 50px; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                <i class="fas fa-key" style="font-size: 1.5rem; color: #f7b731;"></i>
+            </div>
+            <h3 style="font-size: 1.4rem; margin-bottom: 0.8rem;">Hardcoded Secrets</h3>
+            <p style="color: #9aaec9; line-height: 1.6;">Identifies API keys, passwords, tokens, and private keys with 200+ regex patterns and entropy analysis.</p>
+            <div style="margin-top: 1.5rem; display: flex; gap: 8px;">
+                <span class="severity-high" style="font-size: 0.7rem;">critical</span>
+            </div>
+        </div>
+        
+        <!-- Feature card 3 -->
+        <div style="background: #131b24; border-radius: 24px; padding: 2rem; border: 1px solid #25303e;">
+            <div style="background: #1e2a38; width: 50px; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                <i class="fas fa-code" style="font-size: 1.5rem; color: #5898ff;"></i>
+            </div>
+            <h3 style="font-size: 1.4rem; margin-bottom: 0.8rem;">XSS Detection</h3>
+            <p style="color: #9aaec9; line-height: 1.6;">Flags unsafe DOM manipulation, unescaped output, and dangerous template patterns.</p>
+            <div style="margin-top: 1.5rem; display: flex; gap: 8px;">
+                <span class="severity-high" style="font-size: 0.7rem;">high</span>
+                <span class="severity-medium" style="font-size: 0.7rem;">medium</span>
+            </div>
+        </div>
+        
+        <!-- Feature card 4 -->
+        <div style="background: #131b24; border-radius: 24px; padding: 2rem; border: 1px solid #25303e;">
+            <div style="background: #1e2a38; width: 50px; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                <i class="fas fa-terminal" style="font-size: 1.5rem; color: #7ee081;"></i>
+            </div>
+            <h3 style="font-size: 1.4rem; margin-bottom: 0.8rem;">Command Injection</h3>
+            <p style="color: #9aaec9; line-height: 1.6;">Detects unsafe subprocess calls, shell=True usage, and unvalidated command execution.</p>
+            <div style="margin-top: 1.5rem; display: flex; gap: 8px;">
+                <span class="severity-high" style="font-size: 0.7rem;">critical</span>
+            </div>
+        </div>
+        
+        <!-- Feature card 5 -->
+        <div style="background: #131b24; border-radius: 24px; padding: 2rem; border: 1px solid #25303e;">
+            <div style="background: #1e2a38; width: 50px; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                <i class="fas fa-box" style="font-size: 1.5rem; color: #b87cff;"></i>
+            </div>
+            <h3 style="font-size: 1.4rem; margin-bottom: 0.8rem;">Dependency Scan</h3>
+            <p style="color: #9aaec9; line-height: 1.6;">Checks package manifests against CVE databases for known vulnerable versions.</p>
+            <div style="margin-top: 1.5rem; display: flex; gap: 8px;">
+                <span class="severity-low" style="font-size: 0.7rem;">various</span>
+            </div>
+        </div>
+        
+        <!-- Feature card 6 -->
+        <div style="background: #131b24; border-radius: 24px; padding: 2rem; border: 1px solid #25303e;">
+            <div style="background: #1e2a38; width: 50px; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                <i class="fas fa-brain" style="font-size: 1.5rem; color: #ff9b9b;"></i>
+            </div>
+            <h3 style="font-size: 1.4rem; margin-bottom: 0.8rem;">AI-Assisted Fixes</h3>
+            <p style="color: #9aaec9; line-height: 1.6;">Get intelligent remediation suggestions tailored to your codebase.</p>
+            <div style="margin-top: 1.5rem;">
+                <span class="scan-badge" style="background: #1d2b3c;"><i class="fas fa-star"></i> new</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Language support bar -->
+<div style="background: #0f151d; border-radius: 60px; padding: 1.8rem 2rem; margin-bottom: 3rem; border: 1px solid #26303d;">
+    <div style="display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; justify-content: center;">
+        <span style="color: #9aaec9;">supported languages:</span>
+        <span><i class="fa-brands fa-python"></i> Python</span>
+        <span><i class="fa-brands fa-js"></i> JavaScript</span>
+        <span><i class="fa-brands fa-java"></i> Java</span>
+        <span><i class="fa-brands fa-php"></i> PHP</span>
+        <span><i class="fa-brands fa-ruby"></i> Ruby</span>
+        <span><i class="fa-brands fa-golang"></i> Go</span>
+        <span><i class="fa-brands fa-rust"></i> Rust</span>
+        <span><i class="fa-regular fa-code"></i> +12 more</span>
+    </div>
+</div>
+
+<!-- CTA section -->
+<div style="background: linear-gradient(145deg, #1a2538 0%, #0f1a28 100%); border-radius: 32px; padding: 4rem 2rem; text-align: center; border: 1px solid #2d3f58;">
+    <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Secure your code in seconds</h2>
+    <p style="color: #b0c6df; font-size: 1.1rem; max-width: 500px; margin: 0 auto 2.5rem;">No signup required. Just paste your code and get instant results.</p>
+    <a href="/scan/">
+        <button class="btn-primary" style="padding: 1.2rem 3rem; font-size: 1.2rem;">
+            <i class="fas fa-arrow-right"></i> start scanning now
+        </button>
+    </a>
+</div>
+
+<!-- Testimonial (optional) -->
+<div style="margin-top: 3rem; display: flex; justify-content: center; gap: 1rem; color: #5f748b;">
+    <i class="fas fa-quote-left" style="font-size: 1.5rem;"></i>
+    <span style="font-style: italic;">SecureScan AI helped us catch 15+ critical issues before production</span>
+    <i class="fas fa-quote-right" style="font-size: 1.5rem;"></i>
+</div>
+
+{% endblock %}

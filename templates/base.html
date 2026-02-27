@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>SecureScan AI · cloud native security</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-powered vulnerability scanning for modern applications — SecureScan AI">
+    <!-- Inter font (Snyk-like modern sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (free) for crisp icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c0f;  /* deeper background like snyk dark */
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #e9edf2;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* modern slick navbar — higher contrast, subtle glow */
+        .navbar {
+            background: #0f1217;
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a2f36;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            backdrop-filter: blur(2px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #b2f0ff 0%, #82c7ff 60%, #5898ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo i {
+            background: #1e2a3a;
+            padding: 8px;
+            border-radius: 10px;
+            color: #82c7ff;
+            font-size: 1.4rem;
+            box-shadow: 0 0 8px #1f4977;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #b1bac4;
+            font-weight: 500;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+            border-bottom-color: #4c94ff;
+        }
+
+        .nav-links a i {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .logout-badge {
+            background: #262e38;
+            padding: 0.4rem 1rem 0.4rem 0.8rem;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #ccddee;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border: 1px solid #3b4552;
+            transition: 0.2s;
+        }
+
+        .logout-badge i {
+            color: #ff7b72;
+        }
+
+        .logout-badge:hover {
+            background: #323d4b;
+            border-color: #5898ff;
+        }
+
+        /* main container – spacious, glass-like card */
+        .container {
+            max-width: 1200px;
+            margin: 2.5rem auto;
+            padding: 0 2rem;
+        }
+
+        .card {
+            background: #13171d;
+            border-radius: 24px;
+            padding: 2.5rem 2.8rem;
+            border: 1px solid #2a313c;
+            box-shadow: 0 20px 40px -12px rgba(0,0,0,0.8), 0 0 0 1px rgba(76, 148, 255, 0.1) inset;
+            backdrop-filter: blur(4px);
+        }
+
+        /* headings with underline accent */
+        h2 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2 i {
+            color: #5898ff;
+            font-size: 2rem;
+        }
+
+        .subhead {
+            font-size: 1rem;
+            color: #9ca8b9;
+            margin-bottom: 2rem;
+            border-left: 3px solid #5898ff;
+            padding-left: 1rem;
+        }
+
+        /* form elements – consistent, modern, accessible */
+        label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #b7c5d6;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            background: #0b0f14;
+            border: 1px solid #2a333f;
+            border-radius: 16px;
+            font-family: 'Inter', monospace;
+            font-size: 0.95rem;
+            color: #eef4fa;
+            outline: none;
+            transition: 0.2s;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 1.5rem;
+            resize: vertical;
+        }
+
+        textarea:focus, select:focus {
+            border-color: #5898ff;
+            box-shadow: 0 0 0 3px rgba(88, 152, 255, 0.3), inset 0 1px 3px #000;
+        }
+
+        /* primary button – snyk style green with icon */
+        .btn-primary {
+            background: #1f9a4e;
+            color: white;
+            border: none;
+            padding: 0.9rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid #2bbd67;
+            box-shadow: 0 8px 20px -8px #1f9a4e;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-primary:hover {
+            background: #30b865;
+            border-color: #4ed888;
+            transform: scale(1.02);
+            box-shadow: 0 10px 24px -6px #28a745;
+        }
+
+        .btn-primary i {
+            font-size: 1.1rem;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #3b4a5a;
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px;
+            color: #cfdceb;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-secondary:hover {
+            border-color: #5898ff;
+            background: #1d2a38;
+            color: white;
+        }
+
+        /* severity tags – clear, bold, accessible */
+        .severity-critical, .severity-high, .severity-medium, .severity-low {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0.3rem 1rem 0.3rem 0.8rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            border: 1px solid;
+            line-height: 1;
+        }
+
+        .severity-critical {
+            background: #3b1c1c;
+            color: #ff9b9b;
+            border-color: #a13030;
+        }
+        .severity-high {
+            background: #441f1f;
+            color: #ff7b72;
+            border-color: #c13c3c;
+        }
+        .severity-medium {
+            background: #403516;
+            color: #f7b731;
+            border-color: #b88b1f;
+        }
+        .severity-low {
+            background: #143e23;
+            color: #7ee081;
+            border-color: #2e9b4a;
+        }
+
+        .result-box {
+            background: #0c1119;
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid #26303d;
+            box-shadow: inset 0 2px 6px #00000055, 0 6px 14px #00000080;
+            margin-top: 2rem;
+        }
+
+        .finding-item {
+            background: #1a212b;
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 5px solid;
+            border-left-color: #5898ff;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+        }
+
+        .finding-meta {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .badge-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .divider-dot {
+            width: 4px;
+            height: 4px;
+            background: #4b5c70;
+            border-radius: 50%;
+        }
+
+        .text-muted {
+            color: #8493a8;
+            font-size: 0.9rem;
+        }
+
+        .footer-links {
+            margin-top: 2rem;
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            color: #5f748b;
+            font-size: 0.85rem;
+        }
+
+        .footer-links a {
+            color: #7f93b0;
+            text-decoration: none;
+        }
+        .footer-links a:hover {
+            color: #b0cbff;
+        }
+
+        /* scan progress simulation (static but elegant) */
+        .scan-badge {
+            background: #1d2b3c;
+            border-radius: 60px;
+            padding: 0.4rem 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #32587a;
+            color: #b7dcff;
+            font-size: 0.9rem;
+        }
+        .scan-badge i {
+            color: #5ce6a0;
+        }
+
+        hr {
+            border: 0.5px solid #262f3b;
+            margin: 1.5rem 0;
+        }
+
+        /* stats row */
+        .stats-row {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin: 2rem 0 1rem;
+        }
+        .stat {
+            background: #1c232d;
+            padding: 0.8rem 1.5rem;
+            border-radius: 40px;
+            border: 1px solid #314153;
+            font-weight: 500;
+        }
+        .stat i {
+            color: #5898ff;
+            margin-right: 0.6rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- snyk-style navbar with icons + logout elegant -->
+    <div class="navbar">
+        <div class="logo">
+            <i class="fas fa-shield-halos"></i> 
+            <span>SecureScan AI</span>
+        </div>
+        <div class="nav-links">
+            <a href="/"><i class="fas fa-home"></i> Home</a>
+            <a href="/history/"><i class="fas fa-clock-rotate-left"></i> History</a>
+            <a href="/integrations/"><i class="fas fa-puzzle-piece"></i> Integrations</a>  <!-- added snyk-like section -->
+            <div class="logout-badge">
+                <i class="fas fa-arrow-right-from-bracket"></i>
+                <a href="/accounts/logout/" style="color: inherit; text-decoration: none;">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- main card – everything is inside block for flexibility, but we design the block placeholder in style -->
+        <div class="card">
+            <!-- this is the block that Django/jinja will replace -->
+            {% block content %}
+            <!-- demo content to show professional layout (this will be replaced by real views) -->
+            <h2><i class="fas fa-microchip"></i> AI vulnerability scan</h2>
+            <div class="subhead">Deep code & dependency analysis · powered by SecureScan AI</div>
+
+            <div class="stats-row">
+                <span class="stat"><i class="fas-regular fa-diagram-project"></i> projects: 12</span>
+                <span class="stat"><i class="fas fa-bug"></i> open issues: 24</span>
+                <span class="stat"><i class="fas fa-shield"></i> risk coverage: 94%</span>
+            </div>
+
+            <form>
+                <label for="scan-target"><i class="fa-regular fa-rectangle-code" style="margin-right: 6px;"></i> Target / repository</label>
+                <select id="scan-target" name="target">
+                    <option value="main">main · backend/api (node)</option>
+                    <option value="dev">feature/ai-scanner (python)</option>
+                    <option value="fe">frontend/react (npm)</option>
+                </select>
+
+                <label for="code-input"><i class="fa-regular fa-file-lines"></i> Additional code / manifest (optional)</label>
+                <textarea id="code-input" rows="5" placeholder="Paste dependency file, dockerfile or code snippet ...">{
+  "dependencies": {
+    "express": "4.17.1",
+    "lodash": "4.17.20",
+    "axios": "0.21.0"
+  }
+}</textarea>
+
+                <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+                    <button type="button" class="btn-primary"><i class="fas fa-play"></i> Run secure scan</button>
+                    <span class="scan-badge"><i class="fas fa-circle-check"></i> AI ready · 2.3s analysis</span>
+                </div>
+            </form>
+
+            <hr>
+
+            <!-- sample result box, exactly matches snyk's issue presentation style -->
+            <div class="result-box">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1.8rem;">
+                    <i class="fas fa-triangle-exclamation" style="color: #ff7b72; font-size: 1.8rem;"></i>
+                    <span style="font-weight: 600; font-size: 1.4rem;">Scan results</span>
+                    <span class="scan-badge" style="margin-left: auto;"><i class="fas-regular fa-clock"></i> just now</span>
+                </div>
+
+                <!-- finding item -->
+                <div class="finding-item" style="border-left-color: #d13232;">
+                    <div class="finding-meta">
+                        <span class="severity-high"><i class="fas fa-circle-exclamation"></i> high</span>
+                        <span><i class="fas fa-cube"></i> lodash</span>
+                        <span class="divider-dot"></span>
+                        <span class="text-muted">prototype pollution</span>
+                    </div>
+                    <div class="badge-group">
+                        <span class="severity-low" style="background:#1e3a2b; color:#a3e9b0;"><i class="fas-regular fa-code-branch"></i> fix: 4.17.21</span>
+                        <i class="fas fa-arrow-up-right-from-square" style="color:#5898ff;"></i>
+                    </div>
+                </div>
+
+                <div class="finding-item" style="border-left-color: #e68a2e;">
+                    <div class="finding-meta">
+                        <span class="severity-medium"><i class="fas fa-exclamation"></i> medium</span>
+                        <span><i class="fas fa-cube"></i> axios</span>
+                        <span class="divider-dot"></span>
+                        <span class="text-muted">server-side request forgery</span>
+                    </div>
+                    <div class="badge-group">
+                        <span class="severity-low" style="background:#1e3a2b;"><i class="fas-regular fa-code-branch"></i> fix: 0.21.4</span>
+                    </div>
+                </div>
+
+                <div class="finding-item" style="border-left-color: #3fb950;">
+                    <div class="finding-meta">
+                        <span class="severity-low"><i class="fas fa-chevron-down"></i> low</span>
+                        <span><i class="fas fa-cube"></i> express</span>
+                        <span class="divider-dot"></span>
+                        <span class="text-muted">open redirect</span>
+                    </div>
+                    <div class="badge-group">
+                        <span class="severity-low" style="background:#1e3a2b;"><i class="fas-regular fa-code-branch"></i> fix: 4.17.3</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; gap: 10px;">
+                    <button class="btn-secondary"><i class="fas-regular fa-file-pdf"></i> Export JSON</button>
+                    <button class="btn-secondary"><i class="fas-regular fa-bell"></i> ignore rules</button>
+                </div>
+            </div>
+            {% endblock %}
+        </div>
+
+        <!-- subtle footer links (snyk.io style) -->
+        <div class="footer-links">
+            <a href="#">Status</a>
+            <a href="#">Docs</a>
+            <a href="#">Community</a>
+            <a href="#">Privacy</a>
+            <span>© SecureScan AI, 2025</span>
+        </div>
+    </div>
+</body>
+</html>

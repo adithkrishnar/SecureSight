@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="history-container" style="max-width: 1200px; margin: 0 auto; padding: 2rem 1rem;">
+  
+  <!-- Header with gradient and stats -->
+  <div class="history-header" style="margin-bottom: 2.5rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 1.2rem;">
+        <div style="background: linear-gradient(135deg, #5898ff 0%, #3a6ec0 100%); width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 16px rgba(88,152,255,0.3);">
+          <i class="fas fa-clock-rotate-left" style="font-size: 2rem; color: white;"></i>
+        </div>
+        <div>
+          <h2 style="margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -0.02em; color: white;">Your Scan History</h2>
+          <p style="margin-top: 0.3rem; color: #8a9fb8; font-size: 1rem;">
+            <i class="fas fa-shield-alt" style="color: #5898ff;"></i> Track vulnerabilities across previous scans
+          </p>
+        </div>
+      </div>
+      
+      <!-- Quick stats -->
+      <div style="display: flex; gap: 1rem;">
+        <div style="background: #1a2535; border-radius: 40px; padding: 0.6rem 1.2rem; border: 1px solid #314867; display: flex; align-items: center; gap: 8px;">
+          <i class="fas fa-file-code" style="color: #5898ff;"></i>
+          <span style="color: #b7d0f0;">total scans:</span>
+          <span style="color: white; font-weight: 700;">{{ submissions|length }}</span>
+        </div>
+        <div style="background: #1a2535; border-radius: 40px; padding: 0.6rem 1.2rem; border: 1px solid #314867; display: flex; align-items: center; gap: 8px;">
+          <i class="fas fa-shield" style="color: #7ee081;"></i>
+          <span style="color: #b7d0f0;">total issues:</span>
+          <span style="color: white; font-weight: 700;">{{ total_issues|default:"0" }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter/Search Bar -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <button class="filter-btn active" onclick="filterScans('all')" style="background: #5898ff; border: none; color: white; padding: 0.5rem 1.2rem; border-radius: 30px; cursor: pointer; font-weight: 500;">All</button>
+      <button class="filter-btn" onclick="filterScans('critical')" style="background: transparent; border: 1px solid #3b4a5a; color: #cfdceb; padding: 0.5rem 1.2rem; border-radius: 30px; cursor: pointer; font-weight: 500;">Critical</button>
+      <button class="filter-btn" onclick="filterScans('high')" style="background: transparent; border: 1px solid #3b4a5a; color: #cfdceb; padding: 0.5rem 1.2rem; border-radius: 30px; cursor: pointer; font-weight: 500;">High</button>
+      <button class="filter-btn" onclick="filterScans('medium')" style="background: transparent; border: 1px solid #3b4a5a; color: #cfdceb; padding: 0.5rem 1.2rem; border-radius: 30px; cursor: pointer; font-weight: 500;">Medium</button>
+      <button class="filter-btn" onclick="filterScans('low')" style="background: transparent; border: 1px solid #3b4a5a; color: #cfdceb; padding: 0.5rem 1.2rem; border-radius: 30px; cursor: pointer; font-weight: 500;">Low</button>
+    </div>
+    
+    <div style="position: relative;">
+      <i class="fas fa-search" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #6b7f9a;"></i>
+      <input type="text" id="searchInput" placeholder="Search by language..." style="background: #0f1822; border: 1px solid #253241; border-radius: 30px; padding: 0.6rem 1rem 0.6rem 2.5rem; color: white; width: 250px;">
+    </div>
+  </div>
+
+  <!-- Scan Cards -->
+  {% if submissions %}
+  <div class="scan-grid" style="display: flex; flex-direction: column; gap: 1.5rem;">
+    {% for scan in submissions %}
+    <div class="scan-card" data-severity="{% if scan.critical_count > 0 %}critical{% elif scan.high_count > 0 %}high{% elif scan.medium_count > 0 %}medium{% elif scan.low_count > 0 %}low{% else %}none{% endif %}" 
+         data-language="{{ scan.language|lower }}"
+         style="background: #0f1a24; border-radius: 24px; border: 1px solid #263445; overflow: hidden; transition: all 0.2s ease;"
+         onmouseover="this.style.transform='translateY(-2px)'; this.style.borderColor='#5898ff'; this.style.boxShadow='0 12px 24px -8px rgba(0,0,0,0.5)';"
+         onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='#263445'; this.style.boxShadow='none';">
+
+      <!-- Top Section with Language Icon -->
+      <div class="scan-top" style="padding: 1.5rem 2rem; background: #0b141f; border-bottom: 1px solid #1f2e3f; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <!-- Language Icon -->
+          <div style="background: #1e2d40; width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+            {% if scan.language|lower == 'python' %}
+              <i class="fab fa-python" style="font-size: 2rem; color: #5898ff;"></i>
+            {% elif scan.language|lower == 'javascript' or scan.language|lower == 'js' %}
+              <i class="fab fa-js" style="font-size: 2rem; color: #f7b731;"></i>
+            {% elif scan.language|lower == 'java' %}
+              <i class="fab fa-java" style="font-size: 2rem; color: #ff7b72;"></i>
+            {% elif scan.language|lower == 'go' or scan.language|lower == 'golang' %}
+              <i class="fab fa-golang" style="font-size: 2rem; color: #7ee081;"></i>
+            {% elif scan.language|lower == 'ruby' %}
+              <i class="fab fa-ruby" style="font-size: 2rem; color: #ff9b9b;"></i>
+            {% elif scan.language|lower == 'php' %}
+              <i class="fab fa-php" style="font-size: 2rem; color: #b87cff;"></i>
+            {% elif scan.language|lower == 'dockerfile' %}
+              <i class="fab fa-docker" style="font-size: 2rem; color: #2496ED;"></i>
+            {% else %}
+              <i class="fas fa-code" style="font-size: 2rem; color: #5898ff;"></i>
+            {% endif %}
+          </div>
+          
+          <div>
+            <h3 style="margin: 0; font-size: 1.3rem; color: white;">{{ scan.language|title }} Scan</h3>
+            <div style="display: flex; align-items: center; gap: 1rem; margin-top: 0.3rem;">
+              <small style="color: #8da4c5;">
+                <i class="fas fa-calendar"></i> {{ scan.created_at|date:"M d, Y H:i" }}
+              </small>
+              <small style="color: #8da4c5;">
+                <i class="fas fa-code"></i> {{ scan.lines_analyzed|default:"N/A" }} lines
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Risk Badge -->
+        <div class="risk-badge" style="
+          padding: 0.5rem 1.5rem; 
+          border-radius: 40px; 
+          font-weight: 700; 
+          font-size: 1rem;
+          background: {% if scan.critical_count > 0 %}#3b1c1c; color: #ff9b9b; border: 1px solid #a13030;
+          {% elif scan.high_count > 0 %}#441f1f; color: #ff7b72; border: 1px solid #c13c3c;
+          {% elif scan.medium_count > 0 %}#403516; color: #f7b731; border: 1px solid #b88b1f;
+          {% elif scan.low_count > 0 %}#143e23; color: #7ee081; border: 1px solid #2e9b4a;
+          {% else %}#1f2d3d; color: #b0c8e5; border: 1px solid #3e5570;{% endif %}">
+          <i class="fas {% if scan.critical_count > 0 %}fa-skull-crossbones{% elif scan.high_count > 0 %}fa-bolt{% elif scan.medium_count > 0 %}fa-exclamation{% elif scan.low_count > 0 %}fa-info-circle{% else %}fa-shield{% endif %}"></i>
+          {{ scan.issues_count|default:"0" }} Issues
+        </div>
+      </div>
+
+      <!-- Severity Summary Grid -->
+      <div class="severity-grid" style="padding: 1.5rem 2rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; background: #0f1a24;">
+        <div class="sev" style="text-align: center; padding: 0.8rem; background: #1f2d3d; border-radius: 16px; border-left: 4px solid #ff9b9b;">
+          <div style="color: #ff9b9b; font-size: 1.5rem; font-weight: 700;">{{ scan.critical_count|default:"0" }}</div>
+          <span style="color: #b0c8e5; font-size: 0.8rem; text-transform: uppercase;">critical</span>
+        </div>
+        <div class="sev" style="text-align: center; padding: 0.8rem; background: #1f2d3d; border-radius: 16px; border-left: 4px solid #ff7b72;">
+          <div style="color: #ff7b72; font-size: 1.5rem; font-weight: 700;">{{ scan.high_count|default:"0" }}</div>
+          <span style="color: #b0c8e5; font-size: 0.8rem; text-transform: uppercase;">high</span>
+        </div>
+        <div class="sev" style="text-align: center; padding: 0.8rem; background: #1f2d3d; border-radius: 16px; border-left: 4px solid #f7b731;">
+          <div style="color: #f7b731; font-size: 1.5rem; font-weight: 700;">{{ scan.medium_count|default:"0" }}</div>
+          <span style="color: #b0c8e5; font-size: 0.8rem; text-transform: uppercase;">medium</span>
+        </div>
+        <div class="sev" style="text-align: center; padding: 0.8rem; background: #1f2d3d; border-radius: 16px; border-left: 4px solid #7ee081;">
+          <div style="color: #7ee081; font-size: 1.5rem; font-weight: 700;">{{ scan.low_count|default:"0" }}</div>
+          <span style="color: #b0c8e5; font-size: 0.8rem; text-transform: uppercase;">low</span>
+        </div>
+      </div>
+
+      <!-- Issue Preview (if available) -->
+      {% if scan.issues_preview %}
+      <div style="padding: 0 2rem 1rem;">
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          {% for issue in scan.issues_preview|slice:":3" %}
+          <span style="background: #1f2d3d; padding: 0.3rem 1rem; border-radius: 30px; font-size: 0.8rem; color: #b0c8e5; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fas fa-bug" style="color: {% if issue.severity == 'critical' %}#ff9b9b{% elif issue.severity == 'high' %}#ff7b72{% elif issue.severity == 'medium' %}#f7b731{% else %}#7ee081{% endif %};"></i>
+            {{ issue.title|truncatechars:25 }}
+          </span>
+          {% endfor %}
+          {% if scan.issues_count > 3 %}
+          <span style="color: #6f8aac; font-size: 0.8rem;">+{{ scan.issues_count|add:"-3" }} more</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Expandable Details -->
+      <details style="margin: 0 2rem 1.5rem;">
+        <summary style="color: #5898ff; cursor: pointer; font-weight: 500; padding: 0.5rem 0; display: flex; align-items: center; gap: 8px;">
+          <i class="fas fa-chevron-circle-down"></i> View Full Report
+        </summary>
+        <pre style="background: #0b141f; padding: 1.5rem; border-radius: 16px; border: 1px solid #1f2e3f; margin-top: 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: #b0c8e5;">{{ scan.result }}</pre>
+      </details>
+
+      <!-- Action Buttons -->
+      <div style="padding: 1rem 2rem 1.5rem; display: flex; gap: 1rem; justify-content: flex-end; border-top: 1px solid #1f2e3f;">
+        <a href="/reports/{{ scan.id }}/" style="text-decoration: none;">
+          <button class="action-btn" style="background: transparent; border: 1px solid #3b4a5a; padding: 0.6rem 1.5rem; border-radius: 40px; color: #cfdceb; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s ease;">
+            <i class="fas fa-eye"></i> view details
+          </button>
+        </a>
+        <a href="/reports/{{ scan.id }}/download/" style="text-decoration: none;">
+          <button class="action-btn" style="background: transparent; border: 1px solid #3b4a5a; padding: 0.6rem 1.5rem; border-radius: 40px; color: #cfdceb; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s ease;">
+            <i class="fas fa-download"></i> download
+          </button>
+        </a>
+        <button class="action-btn" onclick="shareReport({{ scan.id }})" style="background: transparent; border: 1px solid #3b4a5a; padding: 0.6rem 1.5rem; border-radius: 40px; color: #cfdceb; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s ease;">
+          <i class="fas fa-share-alt"></i> share
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 3rem;">
+    <button class="pagination-btn" style="background: transparent; border: 1px solid #3b4a5a; padding: 0.5rem 1rem; border-radius: 30px; color: #cfdceb; cursor: pointer;" {% if not submissions.has_previous %}disabled{% endif %}>
+      <i class="fas fa-chevron-left"></i>
+    </button>
+    <button class="pagination-btn active" style="background: #5898ff; border: 1px solid #5898ff; padding: 0.5rem 1.2rem; border-radius: 30px; color: white; cursor: pointer;">1</button>
+    <button class="pagination-btn" style="background: transparent; border: 1px solid #3b4a5a; padding: 0.5rem 1.2rem; border-radius: 30px; color: #cfdceb; cursor: pointer;">2</button>
+    <button class="pagination-btn" style="background: transparent; border: 1px solid #3b4a5a; padding: 0.5rem 1.2rem; border-radius: 30px; color: #cfdceb; cursor: pointer;">3</button>
+    <button class="pagination-btn" style="background: transparent; border: 1px solid #3b4a5a; padding: 0.5rem 1rem; border-radius: 30px; color: #cfdceb; cursor: pointer;">
+      <i class="fas fa-chevron-right"></i>
+    </button>
+  </div>
+
+  {% else %}
+  <!-- Empty State -->
+  <div style="text-align: center; padding: 4rem 2rem; background: #0f1a24; border-radius: 32px; border: 1px solid #263445;">
+    <div style="background: #1e2d40; width: 100px; height: 100px; border-radius: 50px; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem;">
+      <i class="fas fa-file-code" style="font-size: 3rem; color: #5898ff;"></i>
+    </div>
+    <h3 style="color: white; font-size: 1.8rem; margin-bottom: 1rem;">No scans yet</h3>
+    <p style="color: #8da4c5; max-width: 500px; margin: 0 auto 2rem;">Start your first security scan to see history here. Our AI-powered analyzer will check your code for vulnerabilities.</p>
+    <a href="/scan/">
+      <button style="background: #238636; color: white; border: none; padding: 1rem 2.5rem; border-radius: 40px; font-weight: 600; cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center; gap: 8px;">
+        <i class="fas fa-play"></i> start new scan
+      </button>
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+
+<style>
+  /* Hover effects for action buttons */
+  .action-btn:hover {
+    border-color: #5898ff !important;
+    background: #1d2a38 !important;
+    color: white !important;
+    transform: translateY(-1px);
+  }
+  
+  .pagination-btn:hover:not(:disabled) {
+    border-color: #5898ff !important;
+    background: #1d2a38 !important;
+    color: white !important;
+  }
+  
+  .pagination-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  
+  .filter-btn:hover {
+    border-color: #5898ff !important;
+    background: #1d2a38 !important;
+    color: white !important;
+  }
+  
+  .filter-btn.active:hover {
+    background: #5898ff !important;
+    border-color: #5898ff !important;
+    color: white !important;
+  }
+  
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: #0f1822;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: #2d4057;
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3e5a7a;
+  }
+</style>
+
+<script>
+  // Filter scans by severity
+  function filterScans(severity) {
+    const scans = document.querySelectorAll('.scan-card');
+    const buttons = document.querySelectorAll('.filter-btn');
+    
+    // Update active button
+    buttons.forEach(btn => {
+      btn.classList.remove('active');
+      btn.style.background = 'transparent';
+      btn.style.color = '#cfdceb';
+    });
+    event.target.classList.add('active');
+    event.target.style.background = '#5898ff';
+    event.target.style.color = 'white';
+    
+    // Filter scans
+    scans.forEach(scan => {
+      if (severity === 'all') {
+        scan.style.display = 'block';
+      } else {
+        const scanSeverity = scan.getAttribute('data-severity');
+        if (scanSeverity === severity) {
+          scan.style.display = 'block';
+        } else {
+          scan.style.display = 'none';
+        }
+      }
+    });
+  }
+  
+  // Search functionality
+  document.getElementById('searchInput')?.addEventListener('keyup', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const scans = document.querySelectorAll('.scan-card');
+    
+    scans.forEach(scan => {
+      const language = scan.getAttribute('data-language') || '';
+      if (language.includes(searchTerm) || searchTerm === '') {
+        scan.style.display = 'block';
+      } else {
+        scan.style.display = 'none';
+      }
+    });
+  });
+  
+  // Share report function
+  function shareReport(scanId) {
+    const shareData = {
+      title: 'SecureScan AI Report',
+      text: `Check out this security scan report #${scanId}`,
+      url: window.location.origin + '/reports/' + scanId + '/'
+    };
+    
+    if (navigator.share) {
+      navigator.share(shareData).catch(() => {
+        copyToClipboard(shareData.url);
+      });
+    } else {
+      copyToClipboard(shareData.url);
+    }
+  }
+  
+  // Copy to clipboard
+  function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+      alert('Link copied to clipboard!');
+    });
+  }
+</script>
+
+{% endblock %}

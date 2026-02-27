@@ -1,0 +1,396 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Header with gradient and stats -->
+<div class="scan-header" style="margin-bottom: 2.5rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div style="display: flex; align-items: center; gap: 1.2rem;">
+            <div style="background: linear-gradient(135deg, #5898ff 0%, #3a6ec0 100%); width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 16px rgba(88,152,255,0.3);">
+                <i class="fas fa-clock-rotate-left" style="font-size: 2rem; color: white;"></i>
+            </div>
+            <div>
+                <h2 style="margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -0.02em;">Scan Reports</h2>
+                <div class="subhead" style="margin-top: 0.3rem; border-left: none; padding-left: 0;">
+                    <i class="fas fa-history" style="color: #5898ff;"></i> View your historical security scans · Track vulnerabilities over time
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick stats -->
+        <div style="display: flex; gap: 1rem;">
+            <div style="background: #1a2535; border-radius: 40px; padding: 0.6rem 1.2rem; border: 1px solid #314867; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-file-code" style="color: #5898ff;"></i>
+                <span style="color: #b7d0f0;">total scans:</span>
+                <span style="color: white; font-weight: 700;">{{ submissions|length }}</span>
+            </div>
+            <div style="background: #1a2535; border-radius: 40px; padding: 0.6rem 1.2rem; border: 1px solid #314867; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-shield" style="color: #7ee081;"></i>
+                <span style="color: #b7d0f0;">vulns found:</span>
+                <span style="color: white; font-weight: 700;">{{ total_vulnerabilities|default:"0" }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter/Search Bar -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <button class="filter-btn active" onclick="filterReports('all')" style="background: #5898ff; border: none; color: white; padding: 0.5rem 1.2rem; border-radius: 30px; cursor: pointer; font-weight: 500;">All</button>
+        <button class="filter-btn" onclick="filterReports('critical')" style="background: transparent; border: 1px solid #3b4a5a; color: #cfdceb; padding: 0.5rem 1.2rem; border-radius: 30px; cursor: pointer; font-weight: 500;">Critical</button>
+        <button class="filter-btn" onclick="filterReports('high')" style="background: transparent; border: 1px solid #3b4a5a; color: #cfdceb; padding: 0.5rem 1.2rem; border-radius: 30px; cursor: pointer; font-weight: 500;">High</button>
+        <button class="filter-btn" onclick="filterReports('medium')" style="background: transparent; border: 1px solid #3b4a5a; color: #cfdceb; padding: 0.5rem 1.2rem; border-radius: 30px; cursor: pointer; font-weight: 500;">Medium</button>
+        <button class="filter-btn" onclick="filterReports('low')" style="background: transparent; border: 1px solid #3b4a5a; color: #cfdceb; padding: 0.5rem 1.2rem; border-radius: 30px; cursor: pointer; font-weight: 500;">Low</button>
+    </div>
+    
+    <div style="display: flex; gap: 1rem;">
+        <div style="position: relative;">
+            <i class="fas fa-search" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #6b7f9a;"></i>
+            <input type="text" id="searchInput" placeholder="Search reports..." style="background: #0f1822; border: 1px solid #253241; border-radius: 30px; padding: 0.6rem 1rem 0.6rem 2.5rem; color: white; width: 250px;">
+        </div>
+        <select id="sortSelect" onchange="sortReports()" style="background: #0f1822; border: 1px solid #253241; border-radius: 30px; padding: 0.6rem 2rem 0.6rem 1rem; color: white; appearance: none;">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="severity">Highest severity</option>
+        </select>
+    </div>
+</div>
+
+<!-- Reports Grid -->
+{% if submissions %}
+<div class="reports-grid" style="display: flex; flex-direction: column; gap: 1.5rem;">
+    {% for scan in submissions %}
+    {% with scan_data=scan.get_scan_summary %}
+    <div class="report-card" data-severity="{{ scan.overall_severity|lower }}" data-date="{{ scan.created_at|date:'YmdHis' }}" data-language="{{ scan.language|lower }}" style="background: #0f1a24; border-radius: 20px; border: 1px solid #263445; overflow: hidden; transition: transform 0.2s ease, border-color 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.borderColor='#5898ff';" onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='#263445';">
+        
+        <!-- Card Header -->
+        <div style="padding: 1.5rem 2rem; background: #0b141f; border-bottom: 1px solid #1f2e3f; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <!-- Language Icon -->
+                <div style="background: #1e2d40; width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    {% if scan.language|lower == 'python' %}
+                        <i class="fab fa-python" style="font-size: 1.8rem; color: #5898ff;"></i>
+                    {% elif scan.language|lower == 'javascript' or scan.language|lower == 'js' %}
+                        <i class="fab fa-js" style="font-size: 1.8rem; color: #f7b731;"></i>
+                    {% elif scan.language|lower == 'java' %}
+                        <i class="fab fa-java" style="font-size: 1.8rem; color: #ff7b72;"></i>
+                    {% elif scan.language|lower == 'go' or scan.language|lower == 'golang' %}
+                        <i class="fab fa-golang" style="font-size: 1.8rem; color: #7ee081;"></i>
+                    {% elif scan.language|lower == 'ruby' %}
+                        <i class="fab fa-ruby" style="font-size: 1.8rem; color: #ff9b9b;"></i>
+                    {% elif scan.language|lower == 'php' %}
+                        <i class="fab fa-php" style="font-size: 1.8rem; color: #b87cff;"></i>
+                    {% else %}
+                        <i class="fas fa-code" style="font-size: 1.8rem; color: #5898ff;"></i>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <h3 style="margin: 0; font-size: 1.3rem; color: white;">{{ scan.language }} Scan</h3>
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-top: 0.3rem;">
+                        <span style="color: #8da4c5; font-size: 0.9rem;">
+                            <i class="fas fa-calendar"></i> {{ scan.created_at|date:"M d, Y H:i" }}
+                        </span>
+                        <span style="color: #8da4c5; font-size: 0.9rem;">
+                            <i class="fas fa-code"></i> {{ scan.lines_analyzed|default:"N/A" }} lines
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Severity Badge -->
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span class="severity-{{ scan.overall_severity|lower }}" style="padding: 0.4rem 1.2rem; border-radius: 30px; font-weight: 600; font-size: 0.9rem;">
+                    <i class="fas {% if scan.overall_severity == 'critical' %}fa-skull-crossbones{% elif scan.overall_severity == 'high' %}fa-bolt{% elif scan.overall_severity == 'medium' %}fa-exclamation{% else %}fa-info-circle{% endif %}"></i>
+                    {{ scan.overall_severity|upper }}
+                </span>
+            </div>
+        </div>
+        
+        <!-- Card Body -->
+        <div style="padding: 1.5rem 2rem;">
+            <!-- Summary Stats -->
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+                <div style="text-align: center;">
+                    <div style="color: #ff9b9b; font-size: 1.3rem; font-weight: 700;">{{ scan.critical_count|default:"0" }}</div>
+                    <div style="color: #6f8aac; font-size: 0.8rem;">critical</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="color: #ff7b72; font-size: 1.3rem; font-weight: 700;">{{ scan.high_count|default:"0" }}</div>
+                    <div style="color: #6f8aac; font-size: 0.8rem;">high</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="color: #f7b731; font-size: 1.3rem; font-weight: 700;">{{ scan.medium_count|default:"0" }}</div>
+                    <div style="color: #6f8aac; font-size: 0.8rem;">medium</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="color: #7ee081; font-size: 1.3rem; font-weight: 700;">{{ scan.low_count|default:"0" }}</div>
+                    <div style="color: #6f8aac; font-size: 0.8rem;">low</div>
+                </div>
+            </div>
+            
+            <!-- Preview of findings -->
+            {% if scan.issues_preview %}
+            <div style="margin-bottom: 1.5rem;">
+                <div style="color: #8da4c5; font-size: 0.9rem; margin-bottom: 0.5rem;">Top findings:</div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    {% for issue in scan.issues_preview|slice:":3" %}
+                    <span style="background: #1f2d3d; padding: 0.2rem 1rem; border-radius: 20px; font-size: 0.8rem; color: #b0c8e5;">
+                        <i class="fas fa-bug" style="color: {% if issue.severity == 'critical' %}#ff9b9b{% elif issue.severity == 'high' %}#ff7b72{% elif issue.severity == 'medium' %}#f7b731{% else %}#7ee081{% endif %};"></i>
+                        {{ issue.title }}
+                    </span>
+                    {% endfor %}
+                    {% if scan.issues_count > 3 %}
+                    <span style="color: #6f8aac; font-size: 0.8rem;">+{{ scan.issues_count|add:"-3" }} more</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; border-top: 1px solid #1f2e3f; padding-top: 1.5rem;">
+                <a href="/scan/result/{{ scan.id }}/" style="text-decoration: none;">
+                    <button class="btn-secondary" style="padding: 0.6rem 1.5rem;">
+                        <i class="fas fa-eye"></i> view details
+                    </button>
+                </a>
+                <button class="btn-secondary" onclick="downloadReport({{ scan.id }})" style="padding: 0.6rem 1.5rem;">
+                    <i class="fas fa-download"></i> download
+                </button>
+                <button class="btn-secondary" onclick="shareReport({{ scan.id }})" style="padding: 0.6rem 1.5rem;">
+                    <i class="fas fa-share-alt"></i> share
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endwith %}
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+<div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 3rem;">
+    <button class="btn-secondary" style="padding: 0.5rem 1rem;" disabled>
+        <i class="fas fa-chevron-left"></i>
+    </button>
+    <button class="btn-secondary" style="padding: 0.5rem 1.2rem; background: #5898ff; border-color: #5898ff; color: white;">1</button>
+    <button class="btn-secondary" style="padding: 0.5rem 1.2rem;">2</button>
+    <button class="btn-secondary" style="padding: 0.5rem 1.2rem;">3</button>
+    <span style="color: #6f8aac; padding: 0.5rem;">...</span>
+    <button class="btn-secondary" style="padding: 0.5rem 1.2rem;">8</button>
+    <button class="btn-secondary" style="padding: 0.5rem 1rem;">
+        <i class="fas fa-chevron-right"></i>
+    </button>
+</div>
+
+{% else %}
+<!-- Empty State -->
+<div style="text-align: center; padding: 4rem 2rem; background: #0f1a24; border-radius: 32px; border: 1px solid #263445;">
+    <div style="background: #1e2d40; width: 100px; height: 100px; border-radius: 50px; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem;">
+        <i class="fas fa-file-code" style="font-size: 3rem; color: #5898ff;"></i>
+    </div>
+    <h3 style="color: white; font-size: 1.8rem; margin-bottom: 1rem;">No reports found</h3>
+    <p style="color: #8da4c5; max-width: 500px; margin: 0 auto 2rem;">Start your first security scan to see reports here. Our AI-powered analyzer will check your code for vulnerabilities.</p>
+    <a href="/scan/">
+        <button class="btn-primary" style="padding: 1rem 2.5rem;">
+            <i class="fas fa-play"></i> start new scan
+        </button>
+    </a>
+</div>
+{% endif %}
+
+<style>
+    /* Severity badge styles */
+    .severity-critical {
+        background: #3b1c1c;
+        color: #ff9b9b;
+        border: 1px solid #a13030;
+    }
+    
+    .severity-high {
+        background: #441f1f;
+        color: #ff7b72;
+        border: 1px solid #c13c3c;
+    }
+    
+    .severity-medium {
+        background: #403516;
+        color: #f7b731;
+        border: 1px solid #b88b1f;
+    }
+    
+    .severity-low {
+        background: #143e23;
+        color: #7ee081;
+        border: 1px solid #2e9b4a;
+    }
+    
+    .severity-info {
+        background: #1f2d3d;
+        color: #b0c8e5;
+        border: 1px solid #3e5570;
+    }
+    
+    /* Button styles */
+    .btn-primary {
+        background: #238636;
+        color: white;
+        border: none;
+        padding: 0.8rem 2rem;
+        border-radius: 40px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-primary:hover {
+        background: #2ea043;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 16px rgba(46, 160, 67, 0.3);
+    }
+    
+    .btn-secondary {
+        background: transparent;
+        border: 1px solid #3b4a5a;
+        padding: 0.6rem 1.5rem;
+        border-radius: 40px;
+        color: #cfdceb;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    
+    .btn-secondary:hover:not(:disabled) {
+        border-color: #5898ff;
+        background: #1d2a38;
+        color: white;
+        transform: translateY(-1px);
+    }
+    
+    .btn-secondary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    /* Filter button active state */
+    .filter-btn.active {
+        background: #5898ff !important;
+        border-color: #5898ff !important;
+        color: white !important;
+    }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: #0f1822;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: #2d4057;
+        border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+        background: #3e5a7a;
+    }
+    
+    /* Smooth transitions */
+    .report-card {
+        transition: all 0.2s ease;
+    }
+</style>
+
+<script>
+    // Filter reports by severity
+    function filterReports(severity) {
+        const reports = document.querySelectorAll('.report-card');
+        const buttons = document.querySelectorAll('.filter-btn');
+        
+        // Update active button
+        buttons.forEach(btn => {
+            btn.classList.remove('active');
+            btn.style.background = 'transparent';
+            btn.style.color = '#cfdceb';
+        });
+        event.target.classList.add('active');
+        event.target.style.background = '#5898ff';
+        event.target.style.color = 'white';
+        
+        // Filter reports
+        reports.forEach(report => {
+            if (severity === 'all') {
+                report.style.display = 'block';
+            } else {
+                const reportSeverity = report.getAttribute('data-severity');
+                if (reportSeverity === severity) {
+                    report.style.display = 'block';
+                } else {
+                    report.style.display = 'none';
+                }
+            }
+        });
+    }
+    
+    // Search functionality
+    document.getElementById('searchInput')?.addEventListener('keyup', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const reports = document.querySelectorAll('.report-card');
+        
+        reports.forEach(report => {
+            const title = report.querySelector('h3')?.textContent.toLowerCase() || '';
+            const language = report.getAttribute('data-language') || '';
+            
+            if (title.includes(searchTerm) || language.includes(searchTerm)) {
+                report.style.display = 'block';
+            } else {
+                report.style.display = 'none';
+            }
+        });
+    });
+    
+    // Sort reports
+    function sortReports() {
+        const sortBy = document.getElementById('sortSelect').value;
+        const grid = document.querySelector('.reports-grid');
+        const reports = Array.from(document.querySelectorAll('.report-card'));
+        
+        reports.sort((a, b) => {
+            if (sortBy === 'newest') {
+                return b.getAttribute('data-date') - a.getAttribute('data-date');
+            } else if (sortBy === 'oldest') {
+                return a.getAttribute('data-date') - b.getAttribute('data-date');
+            } else if (sortBy === 'severity') {
+                const severityOrder = { 'critical': 4, 'high': 3, 'medium': 2, 'low': 1 };
+                const aSeverity = a.getAttribute('data-severity');
+                const bSeverity = b.getAttribute('data-severity');
+                return severityOrder[bSeverity] - severityOrder[aSeverity];
+            }
+        });
+        
+        // Reorder DOM
+        reports.forEach(report => grid.appendChild(report));
+    }
+    
+    // Download report
+    function downloadReport(scanId) {
+        // Simulate download - replace with actual download logic
+        alert(`Downloading report #${scanId}...`);
+    }
+    
+    // Share report
+    function shareReport(scanId) {
+        // Simulate share - replace with actual share logic
+        alert(`Sharing options for report #${scanId}`);
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,352 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Header with report metadata -->
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+    <div style="display: flex; align-items: center; gap: 1rem;">
+        <div style="background: linear-gradient(135deg, #5898ff 0%, #3a6ec0 100%); width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-shield-halos" style="font-size: 1.5rem; color: white;"></i>
+        </div>
+        <div>
+            <h2 style="margin: 0; font-size: 1.8rem;">Security Analysis Report</h2>
+            <div style="color: #8a9fb8; font-size: 0.9rem; display: flex; align-items: center; gap: 12px; margin-top: 4px;">
+                <span><i class="fas fa-code"></i> {{ lines_analyzed|default:"245" }} lines analyzed</span>
+                <span><i class="fas fa-clock"></i> {{ scan_duration_ms|default:"345" }}ms</span>
+                <span><i class="fas fa-tag"></i> Scan #{{ scan_id|default:"SCN-2024-001" }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Risk badge with enhanced styling -->
+    <div style="background: {% if overall == 'critical' %}#3b1c1c{% elif overall == 'high' %}#441f1f{% elif overall == 'medium' %}#403516{% else %}#143e23{% endif %}; 
+                border: 1px solid {% if overall == 'critical' %}#a13030{% elif overall == 'high' %}#c13c3c{% elif overall == 'medium' %}#b88b1f{% else %}#2e9b4a{% endif %};
+                border-radius: 60px; padding: 0.8rem 2rem; display: inline-flex; align-items: center; gap: 12px;">
+        <span style="font-size: 1rem; color: {% if overall == 'critical' %}#ff9b9b{% elif overall == 'high' %}#ff7b72{% elif overall == 'medium' %}#f7b731{% else %}#7ee081{% endif %};">
+            <i class="fas {% if overall == 'critical' %}fa-skull-crossbones{% elif overall == 'high' %}fa-exclamation-triangle{% elif overall == 'medium' %}fa-exclamation{% else %}fa-check-circle{% endif %}"></i>
+        </span>
+        <span>
+            <div style="font-size: 0.7rem; color: #9aaec9; text-transform: uppercase; letter-spacing: 0.5px;">Overall Risk</div>
+            <div style="font-size: 1.4rem; font-weight: 700; color: {% if overall == 'critical' %}#ff9b9b{% elif overall == 'high' %}#ff7b72{% elif overall == 'medium' %}#f7b731{% else %}#7ee081{% endif %};">{{ overall|upper }}</div>
+        </span>
+    </div>
+</div>
+
+<!-- Summary stats cards - FIXED: Use issues|length for total -->
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-bottom: 2rem;">
+    <div style="background: #0f1822; border-radius: 16px; padding: 1.2rem; border: 1px solid #253241; text-align: center;">
+        <div style="color: #ff9b9b; font-size: 1.5rem; font-weight: 700;">{{ summary.critical|default:"0" }}</div>
+        <div style="color: #6f8aac; font-size: 0.8rem;">critical</div>
+    </div>
+    <div style="background: #0f1822; border-radius: 16px; padding: 1.2rem; border: 1px solid #253241; text-align: center;">
+        <div style="color: #ff7b72; font-size: 1.5rem; font-weight: 700;">{{ summary.high|default:"0" }}</div>
+        <div style="color: #6f8aac; font-size: 0.8rem;">high</div>
+    </div>
+    <div style="background: #0f1822; border-radius: 16px; padding: 1.2rem; border: 1px solid #253241; text-align: center;">
+        <div style="color: #f7b731; font-size: 1.5rem; font-weight: 700;">{{ summary.medium|default:"0" }}</div>
+        <div style="color: #6f8aac; font-size: 0.8rem;">medium</div>
+    </div>
+    <div style="background: #0f1822; border-radius: 16px; padding: 1.2rem; border: 1px solid #253241; text-align: center;">
+        <div style="color: #7ee081; font-size: 1.5rem; font-weight: 700;">{{ summary.low|default:"0" }}</div>
+        <div style="color: #6f8aac; font-size: 0.8rem;">low</div>
+    </div>
+    <div style="background: #0f1822; border-radius: 16px; padding: 1.2rem; border: 1px solid #253241; text-align: center;">
+        <!-- FIXED: Use issues|length instead of summary.total -->
+        <div style="color: #5898ff; font-size: 1.5rem; font-weight: 700;">{{ issues|length }}</div>
+        <div style="color: #6f8aac; font-size: 0.8rem;">total</div>
+    </div>
+</div>
+
+<!-- Main results container -->
+<div class="result-box" style="padding: 2rem; background: #0f1a24; border: 1px solid #263445; box-shadow: 0 20px 40px -15px rgba(0,0,0,0.8);">
+
+    <!-- Severity distribution bar - FIXED: Use actual counts for percentages -->
+    {% if issues %}
+    <div style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: #8da4c5; font-size: 0.9rem;">
+            <span>Severity distribution</span>
+            <span>{{ issues|length }} total issues</span>
+        </div>
+        <div style="display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: #1f2d3d;">
+            {% with total=issues|length %}
+                {% if summary.critical %}
+                <div style="width: {% widthratio summary.critical total 100 %}%; background: #ff9b9b;" title="Critical: {{ summary.critical }}"></div>
+                {% endif %}
+                {% if summary.high %}
+                <div style="width: {% widthratio summary.high total 100 %}%; background: #ff7b72;" title="High: {{ summary.high }}"></div>
+                {% endif %}
+                {% if summary.medium %}
+                <div style="width: {% widthratio summary.medium total 100 %}%; background: #f7b731;" title="Medium: {{ summary.medium }}"></div>
+                {% endif %}
+                {% if summary.low %}
+                <div style="width: {% widthratio summary.low total 100 %}%; background: #7ee081;" title="Low: {{ summary.low }}"></div>
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Issues list -->
+    {% if issues %}
+        {% for issue in issues %}
+        <div style="margin-bottom: 1.5rem; background: {% if issue.severity == 'critical' %}#2a1a1a{% elif issue.severity == 'high' %}#271c1c{% elif issue.severity == 'medium' %}#262016{% else %}#1a2620{% endif %}; 
+                    border-radius: 20px; border: 1px solid {% if issue.severity == 'critical' %}#5f2e2e{% elif issue.severity == 'high' %}#5f3a3a{% elif issue.severity == 'medium' %}#5f4f2e{% else %}#2e5f3a{% endif %};
+                    overflow: hidden;">
+            
+            <!-- Issue header with severity badge -->
+            <div style="padding: 1.2rem 1.5rem; background: rgba(0,0,0,0.3); border-bottom: 1px solid {% if issue.severity == 'critical' %}#5f2e2e{% elif issue.severity == 'high' %}#5f3a3a{% elif issue.severity == 'medium' %}#5f4f2e{% else %}#2e5f3a{% endif %}; 
+                        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <span class="severity-{{ issue.severity|lower }}" style="padding: 0.4rem 1.2rem; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fas {% if issue.severity == 'critical' %}fa-skull-crossbones{% elif issue.severity == 'high' %}fa-bolt{% elif issue.severity == 'medium' %}fa-exclamation{% else %}fa-info-circle{% endif %}"></i>
+                        {{ issue.severity|upper }}
+                    </span>
+                    <h4 style="margin: 0; font-size: 1.2rem; color: white;">{{ issue.title }}</h4>
+                </div>
+                
+                <!-- Line number if available -->
+                {% if issue.line_number %}
+                <div style="background: #1f2d3d; padding: 0.3rem 1rem; border-radius: 20px; font-size: 0.9rem; border: 1px solid #3e5570;">
+                    <i class="fas fa-map-pin" style="color: #5898ff;"></i> Line {{ issue.line_number }}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Issue details -->
+            <div style="padding: 1.5rem;">
+                <!-- Code snippet if available -->
+                {% if issue.code_snippet %}
+                <div style="background: #0b111a; border-radius: 12px; margin-bottom: 1.5rem; border: 1px solid #1f2e3f; overflow: hidden;">
+                    <details>
+                        <summary style="padding: 0.8rem 1.2rem; color: #8da4c5; cursor: pointer; font-size: 0.9rem; background: #0f1722;">
+                            <i class="fas fa-code"></i> view code snippet
+                        </summary>
+                        <pre style="background: #050a12; padding: 1rem; margin: 0; border-top: 1px solid #1f2e3f; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;"><code>{{ issue.code_snippet }}</code></pre>
+                    </details>
+                </div>
+                {% endif %}
+                
+                <!-- Three-column layout for issue details -->
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 0.8rem; color: #8da4c5;">
+                            <i class="fas fa-align-left" style="font-size: 0.9rem;"></i>
+                            <span style="font-weight: 600; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px;">Description</span>
+                        </div>
+                        <p style="margin: 0; color: #e0eaff; line-height: 1.6;">{{ issue.description }}</p>
+                    </div>
+                    
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 0.8rem; color: #8da4c5;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 0.9rem;"></i>
+                            <span style="font-weight: 600; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px;">Impact</span>
+                        </div>
+                        <p style="margin: 0; color: #e0eaff; line-height: 1.6;">{{ issue.impact }}</p>
+                    </div>
+                    
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 0.8rem; color: #8da4c5;">
+                            <i class="fas fa-wrench" style="font-size: 0.9rem;"></i>
+                            <span style="font-weight: 600; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px;">Recommended Fix</span>
+                        </div>
+                        <p style="margin: 0; color: #e0eaff; line-height: 1.6;">{{ issue.fix }}</p>
+                    </div>
+                </div>
+                
+                <!-- Additional metadata footer -->
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem; border-top: 1px solid #1f2e3f; padding-top: 1rem; font-size: 0.8rem; color: #6f8aac;">
+                    <span><i class="fas-regular fa-clock"></i> Detected by pattern matching</span>
+                    {% if issue.cwe_id %}
+                    <span><i class="fas fa-barcode"></i> {{ issue.cwe_id }}</span>
+                    {% endif %}
+                    {% if issue.cvss_score %}
+                    <span><i class="fas fa-chart-line"></i> CVSS {{ issue.cvss_score }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <!-- No issues found - enhanced success state -->
+        <div style="text-align: center; padding: 4rem 2rem;">
+            <div style="background: #143e23; width: 80px; height: 80px; border-radius: 40px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; border: 2px solid #2e9b4a;">
+                <i class="fas fa-shield-check" style="font-size: 2.5rem; color: #7ee081;"></i>
+            </div>
+            <h3 style="color: #7ee081; font-size: 1.8rem; margin-bottom: 1rem;">No vulnerabilities detected</h3>
+            <p style="color: #8da4c5; max-width: 400px; margin: 0 auto 2rem;">Your code passed all security checks. This doesn't guarantee it's 100% secure, but no common patterns were found.</p>
+            <div style="background: #0f1822; border-radius: 16px; padding: 1.2rem; display: inline-flex; gap: 2rem; flex-wrap: wrap; justify-content: center;">
+                <span><i class="fas fa-check-circle" style="color: #7ee081;"></i> SQL injection</span>
+                <span><i class="fas fa-check-circle" style="color: #7ee081;"></i> XSS</span>
+                <span><i class="fas fa-check-circle" style="color: #7ee081;"></i> Command injection</span>
+                <span><i class="fas fa-check-circle" style="color: #7ee081;"></i> Hardcoded secrets</span>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Action buttons -->
+<div style="display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; align-items: center;">
+    <a href="/scan/" style="text-decoration: none;">
+        <button class="btn-primary" style="padding: 1rem 2rem;">
+            <i class="fas fa-play"></i> run another scan
+        </button>
+    </a>
+    
+    <button class="btn-secondary" onclick="window.print()" style="padding: 1rem 2rem;">
+        <i class="fas-regular fa-print"></i> export as PDF
+    </button>
+    
+    <a href="/history/" style="text-decoration: none;">
+        <button class="btn-secondary" style="padding: 1rem 2rem;">
+            <i class="fas fa-clock-rotate-left"></i> view history
+        </button>
+    </a>
+    
+    <span style="margin-left: auto; display: flex; align-items: center; gap: 8px; color: #6b7f9a;">
+        <i class="fas fa-shield-alt"></i>
+        report generated securely
+    </span>
+</div>
+
+<!-- Script for enhanced functionality -->
+<script>
+    // Copy report summary to clipboard
+    function copyReportToClipboard() {
+        const issues = {{ issues|length }};
+        const critical = {{ summary.critical|default:0 }};
+        const high = {{ summary.high|default:0 }};
+        const medium = {{ summary.medium|default:0 }};
+        const low = {{ summary.low|default:0 }};
+        const severity = "{{ overall|upper }}";
+        const summary = `SecureScan AI Report\nOverall Risk: ${severity}\nIssues: ${issues} (Critical: ${critical}, High: ${high}, Medium: ${medium}, Low: ${low})\nGenerated: ${new Date().toLocaleString()}`;
+        
+        navigator.clipboard.writeText(summary).then(() => {
+            const btn = document.getElementById('copyReportBtn');
+            if (btn) {
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            }
+        });
+    }
+    
+    // Download JSON report
+    function downloadJsonReport() {
+        const reportData = {
+            scan_id: "{{ scan_id|default:'SCN-2024-001' }}",
+            timestamp: new Date().toISOString(),
+            overall_severity: "{{ overall }}",
+            lines_analyzed: {{ lines_analyzed|default:0 }},
+            scan_duration_ms: {{ scan_duration_ms|default:0 }},
+            summary: {
+                critical: {{ summary.critical|default:0 }},
+                high: {{ summary.high|default:0 }},
+                medium: {{ summary.medium|default:0 }},
+                low: {{ summary.low|default:0 }},
+                total: {{ issues|length }}
+            },
+            issues: {{ issues|safe }}
+        };
+        
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(reportData, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", "security_report.json");
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+    
+    // Interactive elements
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.severity-critical, .severity-high, .severity-medium, .severity-low').forEach(badge => {
+            badge.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.05)';
+            });
+            badge.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+    });
+</script>
+
+<!-- Additional styles for report -->
+<style>
+    .severity-critical, .severity-high, .severity-medium, .severity-low {
+        transition: transform 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.3rem 1rem 0.3rem 0.8rem;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        border: 1px solid;
+        line-height: 1;
+    }
+    
+    .severity-critical {
+        background: #3b1c1c;
+        color: #ff9b9b;
+        border-color: #a13030;
+    }
+    
+    .severity-high {
+        background: #441f1f;
+        color: #ff7b72;
+        border-color: #c13c3c;
+    }
+    
+    .severity-medium {
+        background: #403516;
+        color: #f7b731;
+        border-color: #b88b1f;
+    }
+    
+    .severity-low {
+        background: #143e23;
+        color: #7ee081;
+        border-color: #2e9b4a;
+    }
+    
+    /* Animation for loading states */
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
+    }
+    
+    .loading-pulse {
+        animation: pulse 1.5s infinite;
+    }
+    
+    /* Custom scrollbar for code snippets */
+    pre::-webkit-scrollbar {
+        height: 6px;
+        width: 6px;
+    }
+    
+    pre::-webkit-scrollbar-track {
+        background: #0f1822;
+    }
+    
+    pre::-webkit-scrollbar-thumb {
+        background: #2d4057;
+        border-radius: 3px;
+    }
+    
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #3e5a7a;
+    }
+    
+    /* Ensure severity badges have proper text color */
+    .severity-critical i, .severity-high i, .severity-medium i, .severity-low i {
+        color: inherit;
+    }
+</style>
+
+{% endblock %}
